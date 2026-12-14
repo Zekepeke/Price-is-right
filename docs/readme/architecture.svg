@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M1,1 L9,5 L1,9" fill="none" stroke="#8b8f97" stroke-width="1.4"/>
+    </marker>
+    <style>
+      .lane { fill: none; stroke: #d4d4d8; stroke-width: 1.2; stroke-dasharray: 6 5; }
+      .lane-label { font-size: 13px; fill: #4b5563; }
+      .edge { fill: none; stroke: #8b8f97; stroke-width: 1.4; }
+      .edge-dashed { fill: none; stroke: #8b8f97; stroke-width: 1.4; stroke-dasharray: 5 4; }
+      .edge-label { font-size: 12px; fill: #6b7280; }
+      .halo { stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
+      .title { font-size: 15px; font-weight: 600; text-anchor: middle; }
+      .sub { font-size: 12px; text-anchor: middle; }
+
+      .gray rect   { fill: #f4f4f5; stroke: #a1a1aa; }
+      .gray .title { fill: #18181b; }
+      .gray .sub   { fill: #3f3f46; }
+
+      .blue rect   { fill: #e9f5fc; stroke: #6cb4e0; }
+      .blue .title { fill: #1d5f8f; }
+      .blue .sub   { fill: #2f74a8; }
+
+      .navy rect   { fill: #eef0f7; stroke: #3b4675; }
+      .navy .title { fill: #232c57; }
+      .navy .sub   { fill: #3b4675; }
+
+      .green rect   { fill: #ebf7ee; stroke: #6cc283; }
+      .green .title { fill: #23733a; }
+      .green .sub   { fill: #2f8a48; }
+
+      g.box rect { stroke-width: 1.4; }
+    </style>
+  </defs>
+
+  <rect width="1000" height="640" fill="#ffffff"/>
+
+  <!-- Lanes -->
+  <rect class="lane" x="40" y="20"  width="920" height="112" rx="10"/>
+  <rect class="lane" x="40" y="160" width="920" height="140" rx="10"/>
+  <rect class="lane" x="40" y="340" width="920" height="140" rx="10"/>
+  <rect class="lane" x="40" y="508" width="920" height="112" rx="10"/>
+
+  <!-- Edges: glasses <-> iPhone -->
+  <path class="edge" d="M155,116 V204" marker-end="url(#arrow)"/>
+  <path class="edge" d="M615,116 V204" marker-end="url(#arrow)"/>
+  <path class="edge" d="M845,206 V118" marker-end="url(#arrow)"/>
+
+  <!-- Edges: inside iPhone lane -->
+  <path class="edge" d="M245,235 H303" marker-end="url(#arrow)"/>
+  <path class="edge" d="M465,235 H523" marker-end="url(#arrow)"/>
+
+  <!-- Edges: iPhone <-> backend -->
+  <path class="edge" d="M615,264 V322 H155 V378" marker-end="url(#arrow)"/>
+  <path class="edge" d="M845,380 V266" marker-end="url(#arrow)"/>
+
+  <!-- Edges: inside backend lane -->
+  <path class="edge" d="M245,409 H293" marker-end="url(#arrow)"/>
+  <path class="edge" d="M475,409 H523" marker-end="url(#arrow)"/>
+  <path class="edge" d="M705,409 H753" marker-end="url(#arrow)"/>
+  <path class="edge-dashed" d="M195,438 V464 H575 V440" marker-end="url(#arrow)"/>
+
+  <!-- Edges: backend -> external services -->
+  <path class="edge" d="M155,438 V544" marker-end="url(#arrow)"/>
+  <path class="edge" d="M615,438 V544" marker-end="url(#arrow)"/>
+  <path class="edge" d="M845,438 V544" marker-end="url(#arrow)"/>
+
+  <!-- Lane 1: glasses -->
+  <g class="box gray">
+    <rect x="65" y="58" width="180" height="58" rx="8"/>
+    <text class="title" x="155" y="83">Microphone</text>
+    <text class="sub" x="155" y="102">Hears the wake phrase</text>
+  </g>
+  <g class="box gray">
+    <rect x="525" y="58" width="180" height="58" rx="8"/>
+    <text class="title" x="615" y="83">Camera</text>
+    <text class="sub" x="615" y="102">Live stream + photos</text>
+  </g>
+  <g class="box gray">
+    <rect x="755" y="58" width="180" height="58" rx="8"/>
+    <text class="title" x="845" y="83">Speaker</text>
+    <text class="sub" x="845" y="102">Reads the verdict aloud</text>
+  </g>
+
+  <!-- Lane 2: iPhone app -->
+  <g class="box blue">
+    <rect x="65" y="206" width="180" height="58" rx="8"/>
+    <text class="title" x="155" y="231">Wake listener</text>
+    <text class="sub" x="155" y="250">SFSpeechRecognizer</text>
+  </g>
+  <polygon points="305,235 385,205 465,235 385,265" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="1.4"/>
+  <text x="385" y="239" font-size="13" fill="#3f3f46" text-anchor="middle">Phrase heard?</text>
+  <g class="box blue">
+    <rect x="525" y="206" width="180" height="58" rx="8"/>
+    <text class="title" x="615" y="231">Photo capture</text>
+    <text class="sub" x="615" y="250">DAT SDK · JPEG</text>
+  </g>
+  <g class="box blue">
+    <rect x="755" y="206" width="180" height="58" rx="8"/>
+    <text class="title" x="845" y="231">Verdict</text>
+    <text class="sub" x="845" y="250">Card + audio playback</text>
+  </g>
+
+  <!-- Lane 3: backend -->
+  <g class="box navy">
+    <rect x="65" y="380" width="180" height="58" rx="8"/>
+    <text class="title" x="155" y="405">Barcode check</text>
+    <text class="sub" x="155" y="424">Vision reads UPC / ISBN</text>
+  </g>
+  <g class="box navy">
+    <rect x="295" y="380" width="180" height="58" rx="8"/>
+    <text class="title" x="385" y="405">Identify item</text>
+    <text class="sub" x="385" y="424">Claude or Gemini</text>
+  </g>
+  <g class="box navy">
+    <rect x="525" y="380" width="180" height="58" rx="8"/>
+    <text class="title" x="615" y="405">Price lookup</text>
+    <text class="sub" x="615" y="424">IQR filter · eBay fallback</text>
+  </g>
+  <g class="box navy">
+    <rect x="755" y="380" width="180" height="58" rx="8"/>
+    <text class="title" x="845" y="405">Spoken verdict</text>
+    <text class="sub" x="845" y="424">ElevenLabs TTS</text>
+  </g>
+
+  <!-- Lane 4: external services -->
+  <g class="box green">
+    <rect x="65" y="546" width="180" height="58" rx="8"/>
+    <text class="title" x="155" y="571">Barcode DBs</text>
+    <text class="sub" x="155" y="590">Food · books · UPC</text>
+  </g>
+  <g class="box green">
+    <rect x="525" y="546" width="180" height="58" rx="8"/>
+    <text class="title" x="615" y="571">Pricing APIs</text>
+    <text class="sub" x="615" y="590">eBay · Discogs · JustTCG</text>
+  </g>
+  <g class="box green">
+    <rect x="755" y="546" width="180" height="58" rx="8"/>
+    <text class="title" x="845" y="571">Supabase</text>
+    <text class="sub" x="845" y="590">Images + scan history</text>
+  </g>
+
+  <!-- Lane labels (drawn last, with a white halo where edges pass behind) -->
+  <text class="lane-label halo" x="64" y="42">Meta Ray-Ban glasses</text>
+  <text class="lane-label halo" x="64" y="182">iPhone app · SwiftUI + Meta Wearables DAT · on-device</text>
+  <text class="lane-label halo" x="64" y="362">FastAPI backend · ngrok tunnel</text>
+  <text class="lane-label halo" x="64" y="530">External services</text>
+
+  <!-- Edge labels -->
+  <text class="edge-label halo" x="163" y="150">Bluetooth mic</text>
+  <text class="edge-label halo" x="623" y="150">JPEG</text>
+  <text class="edge-label halo" x="853" y="150">Bluetooth audio</text>
+  <text class="edge-label halo" x="494" y="227" text-anchor="middle">Yes</text>
+  <text class="edge-label halo" x="385" y="287" text-anchor="middle">No: keep listening</text>
+  <text class="edge-label halo" x="385" y="316" text-anchor="middle">POST /scan · JPEG + spoken context</text>
+  <text class="edge-label halo" x="853" y="330">verdict + MP3</text>
+  <text class="edge-label halo" x="385" y="458" text-anchor="middle">barcode match: skip vision</text>
+  <text class="edge-label halo" x="163" y="498">UPC / ISBN</text>
+  <text class="edge-label halo" x="623" y="498">search query</text>
+  <text class="edge-label halo" x="853" y="498">save scan</text>
+</svg>

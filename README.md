@@ -1,310 +1,96 @@
 # Price is Right Glasses
 
-Point your Meta Ray-Ban glasses at any vintage or second-hand item and instantly know if it is worth buying. Powered by Claude or Gemini Vision, with multi-source pricing across eBay, Discogs, and trading card APIs.
+![Swift](https://img.shields.io/badge/Swift-5-F05138?logo=swift&logoColor=white)
+![SwiftUI](https://img.shields.io/badge/SwiftUI-iOS-0D96F6?logo=swift&logoColor=white)
+![Meta Wearables DAT](https://img.shields.io/badge/Meta%20Wearables-DAT%20SDK-0467DF?logo=meta&logoColor=white)
+![Apple Speech](https://img.shields.io/badge/Apple-Speech%20framework-000000?logo=apple&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
+![Claude](https://img.shields.io/badge/Claude-Sonnet%204.6-D97757?logo=anthropic&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash-8E75B2?logo=googlegemini&logoColor=white)
+![ElevenLabs](https://img.shields.io/badge/ElevenLabs-TTS-000000)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Storage-3FCF8E?logo=supabase&logoColor=white)
+![Pricing APIs](https://img.shields.io/badge/pricing-eBay%20·%20Discogs%20·%20JustTCG-orange)
 
----
+Hands-free resale pricing for Meta Ray-Ban glasses. Look at a thrift-store find and say "computa, how much is this worth?", and a few seconds later the glasses tell you what it sells for.
 
-## Demo Flow
+The glasses take a photo, and a vision model identifies the item and its condition. The backend then chooses the right price source for that kind of item (eBay for general goods, Discogs for records, JustTCG for trading cards) and pulls current sold prices. The speaker reads out the typical price and what you'd net after fees, and the same result shows up on your iPhone.
 
-1. Put on Meta Ray-Ban glasses and open the iOS app
-2. Point glasses at any vintage or second-hand item
-3. Say **"computa how much is this worth"**
-4. The glasses camera captures a photo automatically
-5. Claude Vision identifies the item, condition, and brand
-6. eBay/Discogs/TCG APIs fetch live pricing
-7. A verdict card appears on your iPhone: item name, price range, median, and net profit after fees
-8. The verdict is spoken aloud through the glasses speaker via ElevenLabs TTS
+## Demo
 
----
+<!-- TODO: replace with the demo video (drag the .mov into GitHub's README editor to get a user-attachments URL) -->
 
-## Architecture
+https://github.com/user-attachments/assets/DEMO-VIDEO-PLACEHOLDER
 
-```
-[Meta Ray-Ban Glasses]
-        | Bluetooth (camera + wake word)
-        v
-[iOS App — SwiftUI + Meta Wearables SDK]
-        | Wake phrase: "computa how much is this worth"
-        | POST /scan (base64 image + user_id)
-        v
-[Python Backend — FastAPI + ngrok tunnel]
-        |--- Claude/Gemini Vision → identifies item + condition + picks pricing source
-        |--- pricing router
-        |        |--- eBay Browse API
-        |        |--- Discogs API
-        |        |--- Scryfall + Pokémon TCG API
-        |--- ElevenLabs TTS → spoken verdict as MP3
-        |--- Supabase (image storage + scan history)
-        v
-[iOS App]
-        | Verdict card displayed on screen
-        | MP3 decoded → AVAudioPlayer → Bluetooth A2DP
-        v
-[Meta Ray-Ban Glasses Speaker]
-        | Plays verdict aloud
-```
+_Placeholder caption: scanning an item hands-free, from the wake phrase to the spoken verdict._
 
----
+1. Look at an item and say **"computa how much is this worth"**. You can say something first to narrow the search, for example _"it's a first edition, computa how much is this worth"_.
+2. The glasses take a photo and stream it to the iPhone app over Bluetooth.
+3. The backend checks the photo for a barcode, then has Claude or Gemini identify the item, brand and condition.
+4. The vision model also picks a pricing source, and the backend fetches current prices from it.
+5. The glasses speaker reads the verdict aloud, and a verdict card shows the price range, the median and the estimated profit.
 
-## Project structure
+<table>
+  <tr>
+    <td><img src="docs/readme/placeholder-verdict-card.png" width="300" alt="Placeholder: verdict card on iPhone"></td>
+    <td><img src="docs/readme/placeholder-glasses-pov.gif" width="300" alt="Placeholder: point-of-view capture from the glasses"></td>
+  </tr>
+  <tr>
+    <td align="center">Placeholder: verdict card on iPhone</td>
+    <td align="center">Placeholder: glasses POV capture</td>
+  </tr>
+</table>
 
-```
-price-is-right/
-├── backend/
-│   ├── main.py              # FastAPI app, /scan endpoint
-│   ├── vision/
-│   │   ├── claude.py        # Anthropic claude-sonnet-4-6
-│   │   ├── gemini.py        # Google gemini-2.0-flash
-│   │   └── prompt.py        # Shared vision prompt
-│   ├── pricing/
-│   │   ├── ebay.py          # eBay Browse API
-│   │   ├── discogs.py       # Discogs marketplace stats
-│   │   └── tcg.py           # Scryfall (MTG) + Pokémon TCG API
-│   ├── tts/
-│   │   └── elevenlabs.py    # ElevenLabs TTS → MP3
-│   ├── test_scan.py         # CLI test script
-│   ├── .env                 # API keys (never commit)
-│   ├── .env.example
-│   └── requirements.txt
-├── frontend/
-│   └── meta-wearables-dat-ios/
-│       └── samples/CameraAccess/   ← SwiftUI iOS app
-└── test_ui.html             # Browser test UI (no build step)
-```
+## System Architecture
 
----
+<p align="center">
+  <img src="docs/readme/architecture.png" width="800" alt="Architecture: the glasses microphone feeds an on-device wake listener on the iPhone; when the phrase is heard the app captures a JPEG from the glasses camera and posts it to the FastAPI backend, which checks for a barcode, identifies the item with Claude or Gemini, looks up prices on eBay, Discogs or JustTCG, saves the scan to Supabase, and returns a verdict with ElevenLabs audio that plays through the glasses speaker">
+</p>
 
-## Supabase setup
+_How a spoken question becomes a spoken price: glasses → iPhone → backend → pricing APIs → glasses speaker._
 
-### Schema
+- **iPhone:** Listens for the wake phrase on-device through the glasses' mic, then takes a photo with the glasses and sends `POST /scan` (the JPEG plus anything you said before the phrase) to a FastAPI backend behind ngrok.
+- **Backend:** Looks for a barcode first and checks it against product databases. Otherwise, Claude or Gemini identifies the item and picks a pricing source: Discogs, JustTCG, or eBay as the fallback. Outlier prices are dropped before working out the low, high and median.
+- **Response:** ElevenLabs turns the verdict into speech, and the scan is saved to Supabase. The app gets the verdict and a base64 MP3 in one response, plays it through the glasses speaker, and starts listening again.
 
-```sql
-create table public.users (
-  id         uuid primary key default gen_random_uuid(),
-  email      text not null,
-  created_at timestamptz default now()
-);
+## Project Tradeoffs
 
-create table public.scans (
-  id              uuid primary key default gen_random_uuid(),
-  user_id         uuid references public.users(id),
-  created_at      timestamptz default now(),
-  image_url       text,
-  category        text,
-  brand           text,
-  condition       text,
-  verdict         text,
-  vision_provider text,
-  confidence      float
-);
+- **The wake phrase is matched against a transcript, not detected by a wake-word model.** Third-party apps can't use the glasses' "Hey Meta" assistant, so the iPhone runs Apple's `SFSpeechRecognizer` and checks partial transcripts for a short list of phrases, including "computer how much" because the recognizer often mishears "computa". It needs no extra dependency and runs on the phone. The catch is that iOS recognition sessions aren't designed to run forever. The app restarts the session every 12 seconds to clear old text, restarts it whenever iOS ends it, and has a 30-second watchdog that restarts it if no transcript comes in.
+- **The app takes a still photo instead of grabbing a video frame.** The live stream is compressed to fit Bluetooth bandwidth, so the app asks the glasses for a separate JPEG. The image is better for identifying the item, at the cost of a short wait for capture.
+- **The vision model decides where to look up prices.** One call returns the item and the pricing source, which keeps latency down and avoids a separate classifier. A wrong guess costs one failed lookup, because the backend falls back to eBay.
+- **The profit figure is a rough estimate.** It assumes eBay's ~13.25% final value fee and $5 for shipping. It doesn't account for the item's category, weight or what you paid for it.
 
-create table public.pricing_results (
-  id           uuid primary key default gen_random_uuid(),
-  scan_id      uuid references public.scans(id),
-  source       text,
-  price_low    float,
-  price_high   float,
-  price_median float,
-  item_count   int
-);
-```
+## Setup
 
-### Storage bucket
+You'll need Python 3 (developed on 3.13), a Supabase project with a public `scan-images` bucket, and API keys for eBay, ElevenLabs, and Claude or Gemini. The iOS app also needs a Mac with Xcode, a physical iPhone, and Meta Ray-Ban glasses with Developer Mode turned on in the Meta AI app. [docs/setup.md](docs/setup.md) has the database schema and the full list of variables.
 
-Create a public bucket named `scan-images` in the Supabase dashboard. No MIME restriction required.
-
-### Realtime
-
-Run once in the Supabase SQL editor:
-
-```sql
-alter publication supabase_realtime add table public.scans;
-```
-
-### Row-level security
-
-RLS is enabled on all three tables. The backend uses the service role key which bypasses RLS. The iOS app uses the anon key with policies that allow users to read and write only their own rows.
-
----
-
-## Environment variables
-
-| Variable | Used by | Description |
-|---|---|---|
-| `VISION_PROVIDER` | backend | `claude` or `gemini` |
-| `ANTHROPIC_API_KEY` | backend | Required when `VISION_PROVIDER=claude` |
-| `GOOGLE_API_KEY` | backend | Required when `VISION_PROVIDER=gemini` |
-| `EBAY_CLIENT_ID` | backend | eBay Developer app Client ID |
-| `EBAY_CLIENT_SECRET` | backend | eBay Developer app Cert ID |
-| `DISCOGS_TOKEN` | backend | Discogs personal access token (required for vinyl/CD lookups) |
-| `POKEMON_TCG_API_KEY` | backend | Optional; raises rate limit on Pokémon TCG API |
-| `ELEVENLABS_API_KEY` | backend | ElevenLabs API key for TTS |
-| `SUPABASE_URL` | backend | Project URL from Supabase dashboard |
-| `SUPABASE_SERVICE_KEY` | backend | Service role key (bypasses RLS) |
-| `SUPABASE_ANON_KEY` | iOS app | Anon/public key |
-
-Copy `.env.example` to `.env` and fill in your values:
-
-```bash
-cp .env.example .env
-```
-
----
-
-## Getting started
-
-### 1. Start the backend
+### 1. Backend
 
 ```bash
 cd backend
-python -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
+cp .env.example .env          # fill in your keys
+python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
-uvicorn main:app --reload
+uvicorn main:app --reload     # http://localhost:8000/docs
 ```
 
-Server runs at `http://localhost:8000`. Open `/docs` for Swagger UI.
-
----
-
-## iOS App Setup (requires Mac + physical iPhone)
-
-1. Open `frontend/meta-wearables-dat-ios/samples/CameraAccess/CameraAccess.xcodeproj` in Xcode
-2. Set your Apple Developer Team in Signing & Capabilities
-3. Change the Bundle ID to something unique (e.g. `com.yourname.CameraAccess`)
-4. Start the backend and ngrok tunnel:
+### 2. Tunnel
 
 ```bash
-# Terminal 1
-uvicorn main:app --reload
-# Terminal 2
 ngrok http 8000
 ```
 
-5. Update the ngrok URL in `StreamSessionViewModel.swift`
-6. Build and run on a physical iPhone
-7. Put on the Ray-Ban glasses (unfolded), wait for auto-connect
-8. Say "computa how much is this worth" to scan any item
+Set `baseURL` in `CameraAccess/Services/PricingService.swift` to the ngrok URL.
 
----
+### 3. iOS app
 
-## Testing without glasses (no iOS device required)
+1. Open `frontend/meta-wearables-dat-ios/samples/CameraAccess/CameraAccess.xcodeproj`.
+2. Set your signing team and a unique Bundle ID, then run the app on your iPhone.
+3. Allow microphone and speech recognition access when asked.
+4. Put on the glasses and wait for the stream to start, then say **"computa how much is this worth"**.
 
-`test_ui.html` and `test_scan.py` replicate the iOS app's behavior for backend development.
+**No glasses?** With the backend running, open `test_ui.html` in a browser, or run `python backend/test_scan.py path/to/image.jpg`.
 
-### Option A — test_ui.html (browser, recommended)
+## Further docs
 
-Open `test_ui.html` directly in Chrome or Edge. No server, no npm, no install required.
-
-1. Make sure the backend is running on `http://localhost:8000`
-2. Open `test_ui.html` by double-clicking it or dragging it into your browser
-3. Select any JPEG or PNG of a vintage item
-4. Click Scan Item
-5. The result card shows the verdict, category, brand, condition, confidence score, and eBay price range
-
-### Option B — test_scan.py (terminal)
-
-```bash
-cd backend
-python test_scan.py path/to/image.jpg
-```
-
-With an explicit user ID:
-
-```bash
-python test_scan.py path/to/image.jpg your-user-uuid-here
-```
-
-Prints the full JSON response. Exits with a clear error message if the backend is not running.
-
----
-
-## API reference
-
-### `POST /scan`
-
-**Request body:**
-```json
-{
-  "image_base64": "<base64-encoded JPEG>",
-  "user_id": "<uuid or null>"
-}
-```
-
-**Response:**
-
-```json
-{
-  "scan_id": "uuid",
-  "item": {
-    "category": "vinyl record",
-    "brand": "The Beatles",
-    "condition": "good",
-    "pricing_source": "discogs",
-    "search_query": "Beatles Abbey Road vinyl",
-    "confidence": 0.92
-  },
-  "pricing": {
-    "low": 8.99,
-    "high": 45.00,
-    "median": 18.50,
-    "count": 10
-  },
-  "verdict": "Fair price",
-  "net_profit": 14.23,
-  "audio_url": "https://your-project.supabase.co/storage/v1/object/public/tts/uuid.mp3",
-  "image_url": "https://your-project.supabase.co/storage/v1/object/public/scan-images/uuid.jpg"
-}
-```
-
-Possible verdict values: `Great deal`, `Fair price`, `Overpriced`, `No pricing data`.
-
----
-
-## Vision providers
-
-| Provider | Model | Notes |
-|---|---|---|
-| Claude (Anthropic) | `claude-sonnet-4-6` | Strong brand recognition and condition grading |
-| Gemini (Google) | `gemini-2.0-flash` | Fast and cost-effective for high-volume scanning |
-
-Both return the same response shape. Switch by changing `VISION_PROVIDER` in `.env`.
-
----
-
-## Pricing sources
-
-The vision model tags each item with a `pricing_source` and the router dispatches to the matching API. All sources return the same `{low, high, median, count}` shape.
-
-| Source | Used for | Auth | Notes |
-| --- | --- | --- | --- |
-| eBay Browse | General thrift items (clothing, electronics, housewares, toys) | OAuth2 client credentials | Returns *live* listings — asking prices, not sold. Sold-data would require eBay Marketplace Insights API (gated approval). |
-| Discogs | Vinyl, CDs, cassettes, music media | Personal access token | Uses `/marketplace/stats` — currently returns only `lowest_price`, so low/high/median are equal in v1. |
-| Scryfall | Magic: The Gathering cards | None | Free public API; returns USD + USD foil prices. |
-| Pokémon TCG API | Pokémon cards | Optional API key | Embeds TCGPlayer `low/mid/high` prices. Only reads the `normal` price variant — holofoil-only cards will return 0. |
-
----
-
-## Roadmap
-
-- [x] Claude Vision item identification
-- [x] Gemini Vision item identification
-- [x] eBay pricing via Browse API
-- [x] Discogs pricing for vinyl and CDs
-- [x] Scryfall + Pokémon TCG pricing for trading cards
-- [x] Supabase persistence and image storage
-- [x] Windows test harness (test_ui.html + test_scan.py)
-- [x] SwiftUI iOS app with Meta Wearables SDK
-- [x] Live video stream from glasses to iPhone
-- [x] Wake phrase detection ("computa how much is this worth")
-- [x] Photo capture on wake phrase
-- [x] Text-to-speech verdict through glasses speaker
-- [x] ElevenLabs TTS integration
-- [x] Net profit calculator (after eBay fees)
-- [x] Voice-activated context narrowing
-- [x] Barcode fallback via vision detection
-- [ ] Improve Discogs price distribution (paginate marketplace/search)
-- [ ] Handle holofoil-only Pokémon cards in tcg.py
-- [ ] eBay Marketplace Insights API for sold-data (post-hackathon)
-- [ ] Poshmark / Mercari pricing sources
-- [ ] Price history trend (not just current listings)
+- [Reference](docs/reference.md): `/scan` API, vision providers, pricing sources, roadmap
