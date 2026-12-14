@@ -1,5 +1,6 @@
 import os
 import httpx
+from .utils import filter_outliers_iqr
 
 
 async def get_prices(query: str) -> dict:
@@ -20,14 +21,18 @@ async def get_prices(query: str) -> dict:
         )
         res.raise_for_status()
         items = res.json().get("itemSummaries", [])
-        prices = sorted(
+        raw_prices = sorted(
             float(i["price"]["value"])
             for i in items
             if "price" in i and "value" in i["price"]
         )
 
-        if not prices:
+        if not raw_prices:
             return {"low": 0.0, "high": 0.0, "median": 0.0, "count": 0}
+
+        prices = filter_outliers_iqr(raw_prices)
+        print(f"[PRICING] raw prices: {raw_prices}")
+        print(f"[PRICING] after IQR filter: {prices} (removed {len(raw_prices) - len(prices)} outliers)")
 
         mid = len(prices) // 2
         median = (prices[mid - 1] + prices[mid]) / 2 if len(prices) % 2 == 0 else prices[mid]

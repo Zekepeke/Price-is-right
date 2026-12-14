@@ -1,5 +1,6 @@
 import os
 import httpx
+from .utils import filter_outliers_iqr
 
 BASE_URL = "https://api.justtcg.com/v1"
 
@@ -88,11 +89,15 @@ async def get_prices(query: str, game: str = "") -> dict:
                     except (TypeError, ValueError):
                         continue
 
-            print(f"[TCG] prices extracted={len(prices)}  sample={prices[:5]}")
-            if not prices:
+            raw_prices = sorted(prices)
+            print(f"[TCG] prices extracted={len(raw_prices)}  sample={raw_prices[:5]}")
+            if not raw_prices:
                 return {"low": 0, "high": 0, "median": 0, "count": 0}
 
-            prices.sort()
+            prices = filter_outliers_iqr(raw_prices)
+            print(f"[PRICING] raw prices: {raw_prices}")
+            print(f"[PRICING] after IQR filter: {prices} (removed {len(raw_prices) - len(prices)} outliers)")
+
             mid = len(prices) // 2
             median = (prices[mid - 1] + prices[mid]) / 2 if len(prices) % 2 == 0 else prices[mid]
 

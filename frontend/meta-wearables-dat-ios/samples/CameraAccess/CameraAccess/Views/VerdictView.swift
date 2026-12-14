@@ -207,13 +207,12 @@ struct VerdictView: View {
   }
 
   private func verdictPill(_ verdict: String) -> some View {
-    let color = verdictColor(verdict)
-    return Text(verdict)
-      .font(.title3.bold())
+    Text(verdict)
+      .font(.subheadline.bold())
       .foregroundColor(.white)
       .frame(maxWidth: .infinity)
       .padding(.vertical, 14)
-      .background(color, in: Capsule())
+      .background(Color.blue.opacity(0.6), in: Capsule())
       .accessibilityIdentifier("verdict_pill")
   }
 
@@ -231,17 +230,6 @@ struct VerdictView: View {
     formatter.currencyCode = "USD"
     formatter.maximumFractionDigits = 2
     return formatter.string(from: NSNumber(value: value)) ?? "$\(value)"
-  }
-
-  private func verdictColor(_ verdict: String) -> Color {
-    switch verdict.lowercased() {
-    case let s where s.contains("great"):
-      return Color.green.opacity(0.85)
-    case let s where s.contains("overpriced"):
-      return Color.red.opacity(0.85)
-    default:
-      return Color.orange.opacity(0.85)
-    }
   }
 
   private func dismissWithAnimation() {

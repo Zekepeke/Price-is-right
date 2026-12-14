@@ -161,14 +161,18 @@ async def scan_item(req: ScanRequest):
     print(f"[PRICING] result={pricing}")
 
     if pricing["count"] == 0:
-        verdict = "No pricing data"
+        verdict = "No pricing data found"
         net_profit = 0.0
     else:
         median = pricing["median"]
-        verdict = "Great deal" if median < 20 else "Fair price" if median < 60 else "Overpriced"
+        verdict = f"Sells for ${pricing['low']:.0f}–${pricing['high']:.0f}, typically around ${median:.0f}"
         net_profit = median - (median * 0.1325) - 5
 
-    spoken_text = f"{verdict}. Price range: ${pricing['low']:.2f} to ${pricing['high']:.2f}. After fees, you'd net about ${net_profit:.2f} per sale."
+    spoken_text = (
+        f"{item.get('brand', 'This item')} {item.get('category', '')}. "
+        f"Typically sells for around ${pricing['median']:.0f}. "
+        f"After fees, you'd net about ${net_profit:.0f}."
+    )
     audio_base64 = None
     try:
         audio_bytes = await elevenlabs.synthesize(spoken_text)
