@@ -12,9 +12,9 @@
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Storage-3FCF8E?logo=supabase&logoColor=white)
 ![Pricing APIs](https://img.shields.io/badge/pricing-eBay%20·%20Discogs%20·%20JustTCG-orange)
 
-Hands-free resale pricing for Meta Ray-Ban glasses. Look at a thrift-store find and say "computa, how much is this worth?", and a few seconds later the glasses tell you what it sells for.
+Hands-free resale pricing for Meta Ray-Ban glasses. Look at a thrift-store find, say "computa, how much is this worth?", and hear what it sells for. Gemini identifies the item and its condition from a photo, then the backend pulls sold prices from the right market (eBay, Discogs for records, JustTCG for trading cards). You hear the typical price and your net after fees, and the result also shows up on your iPhone.
 
-The glasses take a photo, and a vision model identifies the item and its condition. The backend then chooses the right price source for that kind of item (eBay for general goods, Discogs for records, JustTCG for trading cards) and pulls current sold prices. The speaker reads out the typical price and what you'd net after fees, and the same result shows up on your iPhone.
+Built at StarkHacks 2026. [Pitch slides →](https://docs.google.com/presentation/d/1J6iWJWRYUsgwh7EapOz7fq-aVUaiksiAAMD9ldPA9B0/edit?usp=sharing)
 
 ## Demo
 
