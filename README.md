@@ -18,28 +18,15 @@ The glasses take a photo, and a vision model identifies the item and its conditi
 
 ## Demo
 
-<!-- TODO: replace with the demo video (drag the .mov into GitHub's README editor to get a user-attachments URL) -->
+https://github.com/user-attachments/assets/3a0f5e2a-be93-4554-96a2-20cdaa25dfc7
 
-https://github.com/user-attachments/assets/DEMO-VIDEO-PLACEHOLDER
-
-_Placeholder caption: scanning an item hands-free, from the wake phrase to the spoken verdict._
+_Scanning an item hands-free, from the wake phrase to the spoken verdict._
 
 1. Look at an item and say **"computa how much is this worth"**. You can say something first to narrow the search, for example _"it's a first edition, computa how much is this worth"_.
 2. The glasses take a photo and stream it to the iPhone app over Bluetooth.
 3. The backend checks the photo for a barcode, then has Claude or Gemini identify the item, brand and condition.
 4. The vision model also picks a pricing source, and the backend fetches current prices from it.
 5. The glasses speaker reads the verdict aloud, and a verdict card shows the price range, the median and the estimated profit.
-
-<table>
-  <tr>
-    <td><img src="docs/readme/placeholder-verdict-card.png" width="300" alt="Placeholder: verdict card on iPhone"></td>
-    <td><img src="docs/readme/placeholder-glasses-pov.gif" width="300" alt="Placeholder: point-of-view capture from the glasses"></td>
-  </tr>
-  <tr>
-    <td align="center">Placeholder: verdict card on iPhone</td>
-    <td align="center">Placeholder: glasses POV capture</td>
-  </tr>
-</table>
 
 ## System Architecture
 
